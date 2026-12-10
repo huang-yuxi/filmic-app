@@ -1,0 +1,24 @@
+[project]
+name = "filmic-app"
+version = "0.1.0"
+description = "Automated one-click RAW film emulation engine built on spektrafilm"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "numpy>=2.2",
+    "scipy>=1.15",
+    "colour-science>=0.4.6",
+    "scikit-image>=0.25",
+    "matplotlib>=3.10",
+    "opt-einsum>=3.4.0",
+    "numba>=0.61",
+    "pyfftw>=0.15.0",
+    "rawpy>=0.24",
+    "pillow>=11.0",
+    "opencv-python-headless>=4.10",
+    "openimageio>=3.2.3.0",
+    "exiv2>=0.19.2",
+    "lensfunpy>=1.18.0",
+]
+
+[tool.uv]
+package = false

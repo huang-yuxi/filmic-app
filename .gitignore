@@ -1,0 +1,46 @@
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ruff_cache/
+.pytest_cache/
+
+# Vendored upstream dependency (cloned via setup command)
+vendor/
+
+# Personal RAWs, samples, and rendered previews (NEVER commit personal photos)
+samples/
+samples_preview/
+out/
+*.arw
+*.ARW
+*.dng
+*.DNG
+*.cr2
+*.CR2
+*.cr3
+*.CR3
+*.nef
+*.NEF
+*.raf
+*.RAF
+*.xmp
+*.XMP
+*.acr
+*.jpg
+*.jpeg
+*.JPG
+*.JPEG
+*.png
+*.PNG
+*.tif
+*.tiff
+*.heic
+*.HEIC
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
