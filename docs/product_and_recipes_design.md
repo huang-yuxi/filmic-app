@@ -110,8 +110,19 @@ flowchart LR
 - **Camera Setup:** Pair camera with **Leica FOTOS**, enable background/auto transfer of `.DNG` files into a dedicated Apple Photos album (e.g., `Leica FOTOS`).
 - **iOS Implementation:** Register a `PHPhotoLibraryChangeObserver` (`PhotoKit`) watching that album. Whenever a new `.DNG` appears (live while foregrounded, or on next app launch / via an iOS Shortcuts automation), read its original `.DNG` resource via `PHAssetResourceManager`, run automatic lens correction (`Q2` / `M11`) + active film recipe, and save the graded copy cleanly alongside the untouched `.DNG`.
 
-### C. Direct USB-C / SD Card High-Speed Ingest (`M11`, `A7 IV`, `A6700`, `Q2` SD)
+### C. Direct USB-C / SD Card High-Speed Ingest (`M11`, `A7 IV`, `A6700`, `Q2` SD, `Sigma`)
 - **Leica M11 Setup:** `Menu → Camera Settings → USB Mode → PTP` and `USB Power Supply → Off`, using a certified USB-C 3.1/3.2 data cable.
 - **Sony Setup:** Connect USB-C data cable directly to iPhone (PTP / Mass Storage).
-- **iOS Implementation:** Use Apple's native **`ImageCaptureCore`** (`ICDeviceBrowser` + `ICCameraDevice`) to list new `.DNG`/`.ARW` files on the camera or pocket SD card reader and batch-develop selected or all new shots at ~200–400 ms per RAW on Metal.
+- **iOS Implementation:** Use Apple's native **`ImageCaptureCore`** (`ICDeviceBrowser` + `ICCameraDevice`) to list new `.DNG`/`.ARW`/`.RW2` files on the camera or pocket SD card reader and batch-develop selected or all new shots at ~200–400 ms per RAW on Metal.
+
+### D. Multi-Brand Support Matrix (Lumix, Sigma, Canon, Nikon, Fujifilm)
+
+| Brand & Bodies | Wireless Auto-Stream | Wired / Card to iPhone | Bonus Capability |
+| :--- | :--- | :--- | :--- |
+| **Sony** (`A7 IV`, `A6700`, `A7R V`) | **Built-in FTP → iOS `NWListener`** (full `.ARW` RAWs in 1–3s) | USB-C `ImageCaptureCore` | Fastest true wireless RAW stream into custom iOS app |
+| **Panasonic LUMIX** (`G9 II`, `S5 II`, `S9`) | **Built-in FTP** (`G9 II`, `S5 II` — same iOS FTP server as Sony!) or **LUMIX Lab** → `PhotoKit` (`S9`) | USB-C Mass Storage / LUMIX Lab | **In-Camera Real-Time LUTs:** `spektrafilm-lut` natively exports Lumix `#LUMIXPHOTOSTYLE` `.cube` files to load straight into camera! |
+| **Leica** (`M11`, `Q2`) | **Leica FOTOS** auto-save `.DNG` → `PhotoKit` watcher | **M11:** USB-C `PTP` (`ImageCaptureCore`); **Q2:** USB-C SD reader | Native `.DNG` + automatic `lensfun` Q2/M11 lens correction |
+| **Sigma** (`fp`, `fp L`, `BF`) | None (no Wi-Fi/BLE hardware) | **SD card reader** (`fp`/`fp L`) or **USB-C SSD / Mass Storage** (`BF`) → iOS Files / `ImageCaptureCore` | Standard uncompressed `.DNG` RAWs decode cleanly |
+| **Canon / Nikon / Fuji** (`R5`, `Z8`, `X-T5`, `X-H2`) | Canon/Nikon pro bodies: **Built-in FTP**; Fuji: **XApp** → `PhotoKit` | USB-C `ImageCaptureCore` / SD card reader | All decode uniformly into linear ACES2065-1 via `LibRaw` |
+
 
