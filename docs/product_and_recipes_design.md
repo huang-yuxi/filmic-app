@@ -82,3 +82,36 @@ Every recipe is a small, shareable JSON config with **four clean groups**:
 | **Cinema / Optical** | **Vision3 200T (Tungsten)** | `kodak_vision3_200t` + `Kodak 2383` | Tungsten-balanced cinema stock: cool moody shadows & balanced indoor lamps |
 | **Cinema / Optical** | **CineStill 800T (Halation)** | `kodak_vision3_500t` (Remjet Off) + `Portra Endura` | Cool tungsten tint & dramatic glowing red-orange highlight halation |
 | **Monochrome** | **Ilford HP5+ 400** | Panchromatic B&W + Silver Gelatin | Classic documentary monochrome, rich Zone II blacks & tactile clumped grain |
+
+---
+
+## 4. Camera Auto-Ingest (Sony & Leica → iPhone)
+
+To go from pressing the shutter on a dedicated camera straight to a film-graded image on iPhone, wire **three lightweight ingest adapters** into the same Metal film pipeline:
+
+```mermaid
+flowchart LR
+    SONY["Sony A7 IV / A6700 (Built-in FTP Client)"] -- "Wi-Fi / iPhone Hotspot (.ARW)" --> FTP["iOS Embedded FTP Server (NWListener)"]
+    LEICAW["Leica M11 / Q2 (Leica FOTOS Wireless)"] -- "Auto-Save .DNG to Album" --> PK["iOS Album Watcher (PhotoKit)"]
+    WIRED["Leica M11 (USB-C PTP) / Sony USB-C / SD Reader"] -- "High-Speed Cable (.DNG / .ARW)" --> ICC["Apple ImageCaptureCore (ICDeviceBrowser)"]
+
+    FTP --> ENG["Shared Metal Film Engine + Auto Lens/Face/Recipe"]
+    PK --> ENG
+    ICC --> ENG
+    ENG --> PHOTOS["Save Styled Export to Apple Photos (Keep RAW Non-Destructive)"]
+```
+
+### A. Sony Wireless Live RAW Stream (`A7 IV`, `A6700`)
+- **Camera Setup:** `Menu → Network → Transfer/Remote → FTP Transfer Func.` → enable **Auto FTP Transfer** (`RAW` or `RAW+J`), connect camera Wi-Fi to your iPhone's **Personal Hotspot**, and point the FTP host/port to your iPhone's local IP (`172.20.10.1` on iOS hotspot).
+- **iOS Implementation:** Embed a minimal passive-mode FTP server (~200 lines of Swift) using Apple's `Network.framework` (`NWListener`). As each `.ARW` finishes writing to a temp folder, immediately hand it to the Metal film pipeline and save the styled output to Photos.
+- **iOS Lifecycle Note:** iOS suspends idle background sockets after ~30s, so include an **"Active Shoot Mode"** screen (dims display + disables idle timer via `UIApplication.shared.isIdleTimerDisabled = true`) while streaming in your pocket.
+
+### B. Leica Wireless Auto-Develop (`M11`, `Q2`)
+- **Camera Setup:** Pair camera with **Leica FOTOS**, enable background/auto transfer of `.DNG` files into a dedicated Apple Photos album (e.g., `Leica FOTOS`).
+- **iOS Implementation:** Register a `PHPhotoLibraryChangeObserver` (`PhotoKit`) watching that album. Whenever a new `.DNG` appears (live while foregrounded, or on next app launch / via an iOS Shortcuts automation), read its original `.DNG` resource via `PHAssetResourceManager`, run automatic lens correction (`Q2` / `M11`) + active film recipe, and save the graded copy cleanly alongside the untouched `.DNG`.
+
+### C. Direct USB-C / SD Card High-Speed Ingest (`M11`, `A7 IV`, `A6700`, `Q2` SD)
+- **Leica M11 Setup:** `Menu → Camera Settings → USB Mode → PTP` and `USB Power Supply → Off`, using a certified USB-C 3.1/3.2 data cable.
+- **Sony Setup:** Connect USB-C data cable directly to iPhone (PTP / Mass Storage).
+- **iOS Implementation:** Use Apple's native **`ImageCaptureCore`** (`ICDeviceBrowser` + `ICCameraDevice`) to list new `.DNG`/`.ARW` files on the camera or pocket SD card reader and batch-develop selected or all new shots at ~200–400 ms per RAW on Metal.
+
