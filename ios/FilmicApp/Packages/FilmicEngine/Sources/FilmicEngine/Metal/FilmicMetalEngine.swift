@@ -728,7 +728,7 @@ public final class FilmicMetalEngine: @unchecked Sendable {
 
         var liveU = LiveCameraUniforms(
             halationRGBAndMist: SIMD4<Float>(halVec.x, halVec.y, halVec.z, proMist),
-            exposureGain: 1.0,
+            exposureGain: 0.90,
             shadowLiftStrength: recipe.shadowLift,
             grainStrength: baseGrain,
             grainPitchPx: grainPitch,

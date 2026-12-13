@@ -510,7 +510,7 @@ kernel void composeFilmLook(
 
 // MARK: - Live Viewfinder (fused: camera BGRA is converted to linear AP0 inline, no full-res AP0 texture)
 
-inline float3 liveCameraToAP0(float3 enc, constant LiveCameraUniforms &u) {
+inline float3 liveCameraToAP0(float3 enc, constant LiveCameraUniforms &u, bool expandHighlightsForHalation) {
     float3 lin = float3(
         sRGBToLinearChannel(enc.r),
         sRGBToLinearChannel(enc.g),
@@ -518,14 +518,15 @@ inline float3 liveCameraToAP0(float3 enc, constant LiveCameraUniforms &u) {
     );
     float3 ap0 = (u.isP3Input != 0u) ? displayP3LinearToAP0(lin) : sRGBLinearToAP0(lin);
 
-    // 8-bit preview frames are display-referred; gently re-expand the top end so lamps reach halation thresholds.
     float y = luminanceAP0(ap0);
-    ap0 *= (1.0f + 0.90f * smoothstep(0.55f, 1.0f, y)) * u.exposureGain;
+    // Match live BGRA8 preview exposure to unboosted linear ProRAW (only re-expand highlights during halation extraction).
+    float hiExpand = expandHighlightsForHalation ? (1.0f + 0.85f * smoothstep(0.55f, 1.0f, y)) : 1.0f;
+    ap0 *= hiExpand * u.exposureGain;
 
-    // Cheap toe lift approximating each recipe's shadow character in real time.
+    // Gentle deep-shadow toe lift matching unboosted ProRAW shadows without brightening midtones.
     if (u.shadowLiftStrength > 0.01f) {
-        float shadowW = smoothstep(0.28f, 0.015f, y);
-        ap0 *= exp2(0.32f * u.shadowLiftStrength * shadowW);
+        float shadowW = smoothstep(0.11f, 0.008f, y);
+        ap0 *= exp2(0.22f * u.shadowLiftStrength * shadowW);
     }
     return ap0;
 }
@@ -545,7 +546,7 @@ kernel void liveExtractHighlights(
 
     constexpr sampler s(coord::normalized, address::clamp_to_edge, filter::linear);
     float2 uv = (float2(gid) + 0.5f) / float2(w, h);
-    float3 rgb = liveCameraToAP0(float3(inCamera.sample(s, uv).rgb), u);
+    float3 rgb = liveCameraToAP0(float3(inCamera.sample(s, uv).rgb), u, true);
 
     float3 halExcess = max(rgb - float3(hu.halationThreshold), float3(0.0f));
     halExcess = halExcess / (1.0f + 0.18f * halExcess);
@@ -575,7 +576,7 @@ kernel void liveCameraComposite(
     float2 outUV = (float2(gid) + 0.5f) / float2(w, h);
     float2 srcUV = u.uvOrigin + outUV * u.uvScale;
 
-    float3 ap0 = liveCameraToAP0(float3(inCamera.sample(linSampler, srcUV).rgb), u);
+    float3 ap0 = liveCameraToAP0(float3(inCamera.sample(linSampler, srcUV).rgb), u, false);
 
     float3 halGlow = float3(0.0f);
     if (u.halationRGBAndMist.x + u.halationRGBAndMist.y + u.halationRGBAndMist.z > 1e-5f) {

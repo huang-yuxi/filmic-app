@@ -121,12 +121,13 @@ public enum MeteringEngine {
 
         switch mode {
         case .highlightWeighted:
-            // Leica Highlight-Weighted: strictly guard bright highlights (p99 <= 0.95 linear) so sunlit skies,
+            // Leica Highlight-Weighted: strictly guard bright highlights so sunlit skies,
             // reflective highlights & neon never blow out; Guided Filter lifts true shadows gently afterward.
             sceneKey = isNight ? .night : (isHighKey ? .highKey : .normal)
-            if p99 > 0.95 {
-                let hiPull = log2(0.95 / max(p99, 1e-4))
-                sceneEV = clamp(hiPull, min: -1.10, max: 0.0)
+            let hiTarget: Float = preserveCameraExposure ? 1.15 : 0.95
+            if p99 > hiTarget {
+                let hiPull = log2(hiTarget / max(p99, 1e-4))
+                sceneEV = clamp(hiPull, min: preserveCameraExposure ? -0.60 : -1.10, max: 0.0)
             } else if !preserveCameraExposure && p99 < 0.45 {
                 // Only gently lift very dark imported frames while staying strictly below highlight ceiling
                 sceneEV = clamp(log2(0.85 / max(p99, 1e-4)) * 0.5, min: 0.0, max: 0.65)
@@ -162,9 +163,9 @@ public enum MeteringEngine {
         case .multi, .face:
             if preserveCameraExposure {
                 sceneKey = isNight ? .night : (isHighKey ? .highKey : .normal)
-                if p99 > 1.20 {
-                    let hiPull = log2(1.20 / max(p99, 1e-4))
-                    sceneEV = clamp(hiPull, min: -0.65, max: 0.0)
+                if p99 > 1.35 {
+                    let hiPull = log2(1.35 / max(p99, 1e-4))
+                    sceneEV = clamp(hiPull, min: -0.55, max: 0.0)
                 } else {
                     sceneEV = 0.0
                 }

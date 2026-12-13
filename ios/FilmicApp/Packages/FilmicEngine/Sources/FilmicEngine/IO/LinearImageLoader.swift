@@ -149,7 +149,10 @@ public final class LinearImageLoader: @unchecked Sendable {
         filter.isGamutMappingEnabled = false
         filter.boostAmount = 0.0
         filter.boostShadowAmount = 0.0
-        filter.localToneMapAmount = 0.0
+        // Apple ProRAW stores its multi-frame Deep Fusion exposure alignment inside the Local Tone Map;
+        // zeroing it drops linear ProRAW output by ~2 stops vs the live viewfinder. Keeping localToneMapAmount = 1.0
+        // with boostAmount = 0.0 retains full HDR highlight headroom without Apple's contrast S-curve crush.
+        filter.localToneMapAmount = filter.isLocalToneMapSupported ? 1.0 : 0.0
         filter.luminanceNoiseReductionAmount = 0.0
         filter.sharpnessAmount = 0.0
         filter.contrastAmount = 0.0
