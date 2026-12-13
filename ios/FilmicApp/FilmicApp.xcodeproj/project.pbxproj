@@ -22,6 +22,9 @@
 		F10000170000000000000001 /* FilmicEngineHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000190000000000000001 /* FilmicEngineHost.swift */; };
 		F10000180000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F20000200000000000000001 /* Assets.xcassets */; };
 		F10000190000000000000001 /* FilmicShaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = F20000210000000000000001 /* FilmicShaders.metal */; };
+		F10000220000000000000001 /* LocalFTPServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000240000000000000001 /* LocalFTPServer.swift */; };
+		F10000230000000000000001 /* CameraIngestController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000250000000000000001 /* CameraIngestController.swift */; };
+		F10000240000000000000001 /* CameraIngestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000260000000000000001 /* CameraIngestView.swift */; };
 		F10000080000000000000001 /* recipes.json in Resources */ = {isa = PBXBuildFile; fileRef = F20000110000000000000001 /* recipes.json */; };
 		F10000090000000000000001 /* FilmicEngine in Frameworks */ = {isa = PBXBuildFile; productRef = F70000020000000000000001 /* FilmicEngine */; };
 		F10000100000000000000001 /* LUTs in Resources */ = {isa = PBXBuildFile; fileRef = F20000120000000000000001 /* LUTs */; };
@@ -44,6 +47,9 @@
 		F20000190000000000000001 /* FilmicEngineHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilmicEngineHost.swift; sourceTree = "<group>"; };
 		F20000200000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		F20000210000000000000001 /* FilmicShaders.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; name = FilmicShaders.metal; path = Packages/FilmicEngine/Sources/FilmicEngine/Metal/FilmicShaders.metal; sourceTree = SOURCE_ROOT; };
+		F20000240000000000000001 /* LocalFTPServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalFTPServer.swift; sourceTree = "<group>"; };
+		F20000250000000000000001 /* CameraIngestController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraIngestController.swift; sourceTree = "<group>"; };
+		F20000260000000000000001 /* CameraIngestView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraIngestView.swift; sourceTree = "<group>"; };
 		F20000080000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		F20000100000000000000001 /* FilmicApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FilmicApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F20000110000000000000001 /* recipes.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = recipes.json; sourceTree = "<group>"; };
@@ -106,6 +112,7 @@
 				F20000040000000000000001 /* SplitCompareView.swift */,
 				F20000050000000000000001 /* RecipeDialView.swift */,
 				F20000060000000000000001 /* ControlDeckView.swift */,
+				F20000260000000000000001 /* CameraIngestView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -115,6 +122,8 @@
 			children = (
 				F20000190000000000000001 /* FilmicEngineHost.swift */,
 				F20000070000000000000001 /* PhotoLibrarySaver.swift */,
+				F20000240000000000000001 /* LocalFTPServer.swift */,
+				F20000250000000000000001 /* CameraIngestController.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -229,6 +238,9 @@
 				F10000160000000000000001 /* CameraSessionCore.swift in Sources */,
 				F10000170000000000000001 /* FilmicEngineHost.swift in Sources */,
 				F10000190000000000000001 /* FilmicShaders.metal in Sources */,
+				F10000220000000000000001 /* LocalFTPServer.swift in Sources */,
+				F10000230000000000000001 /* CameraIngestController.swift in Sources */,
+				F10000240000000000000001 /* CameraIngestView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

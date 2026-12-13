@@ -12,7 +12,9 @@ import UIKit
 /// plus a native **left-edge swipe-right gesture** to glide straight back to Live Capture.
 struct EditDarkroomView: View {
     @ObservedObject var vm: EditViewModel
+    var isSyncRunning: Bool = false
     var onOpenCamera: (() -> Void)?
+    var onOpenCameraSync: (() -> Void)? = nil
     @State private var showFileImporter = false
     @State private var showSplitCompare = false
 
@@ -241,6 +243,32 @@ struct EditDarkroomView: View {
                             .fixedSize(horizontal: true, vertical: false)
                     }
                 }
+            }
+
+            if let onOpenCameraSync {
+                Button {
+                    #if os(iOS)
+                    UISelectionFeedbackGenerator().selectionChanged()
+                    #endif
+                    onOpenCameraSync()
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "dot.radiowaves.left.and.right")
+                            .font(.system(size: 11, weight: .semibold))
+                        Text("Sync")
+                            .font(.system(size: 11, weight: .semibold))
+                            .lineLimit(1)
+                            .fixedSize(horizontal: true, vertical: false)
+                    }
+                    .foregroundStyle(isSyncRunning ? Color.green : amber)
+                    .padding(.horizontal, 9)
+                    .frame(minHeight: 30)
+                    .background(isSyncRunning ? Color.green.opacity(0.16) : amber.opacity(0.14), in: Capsule())
+                    .overlay(Capsule().stroke(isSyncRunning ? Color.green.opacity(0.55) : amber.opacity(0.45), lineWidth: 0.8))
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Open Sony and Camera Wireless Sync")
             }
 
             // Optional Split-Compare Toggle (Clean full-photo review is default; hold photo to peek original)

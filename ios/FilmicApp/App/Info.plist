@@ -26,6 +26,8 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>Filmic uses the camera for its live 60 FPS physical film viewfinder and ProRAW capture with manual aperture, shutter, and ISO controls.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Filmic runs a local wireless FTP receiver so your Sony or Lumix camera can stream RAW and JPEG shots directly into your iPhone over Wi-Fi or Personal Hotspot.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Filmic saves your graded film photos as new non-destructive copies in Apple Photos.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

@@ -28,8 +28,10 @@ enum ManualDialTab: String, CaseIterable, Identifiable {
 /// - iOS 27 physical variable aperture (`Av` / `M`), shutter speed (`Tv` / `M`), ISO, WB lock, manual focus
 struct CaptureView: View {
     @ObservedObject var camera: ProCameraController
+    var isSyncRunning: Bool = false
     let onOpenLastShot: (URL) -> Void
     let onOpenLab: () -> Void
+    var onOpenCameraSync: (() -> Void)? = nil
 
     @Environment(\.scenePhase) private var scenePhase
     @State private var activeDial: ManualDialTab? = .ev
@@ -347,6 +349,47 @@ struct CaptureView: View {
                     Button("Done") { showOutputSettings = false }
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(amber)
+                }
+
+                // Sony / Camera Wireless FTP Auto-Ingest Entry
+                if let onOpenCameraSync {
+                    Button {
+                        selectionHaptic.selectionChanged()
+                        showOutputSettings = false
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
+                            onOpenCameraSync()
+                        }
+                    } label: {
+                        HStack(spacing: 10) {
+                            ZStack {
+                                Circle()
+                                    .fill(isSyncRunning ? Color.green.opacity(0.22) : amber.opacity(0.16))
+                                    .frame(width: 34, height: 34)
+                                Image(systemName: "dot.radiowaves.left.and.right")
+                                    .font(.system(size: 14, weight: .semibold))
+                                    .foregroundStyle(isSyncRunning ? Color.green : amber)
+                            }
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Sony / Camera Wireless Sync")
+                                    .font(.system(size: 13.5, weight: .semibold))
+                                    .foregroundStyle(.white)
+                                Text(isSyncRunning ? "Receiver live on port 2121 — streaming shots" : "Real-time Auto-FTP RAW stream & USB-C / SD batch")
+                                    .font(.system(size: 11))
+                                    .foregroundStyle(.white.opacity(0.58))
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 11.5, weight: .bold))
+                                .foregroundStyle(.white.opacity(0.4))
+                        }
+                        .padding(11)
+                        .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 13, style: .continuous)
+                                .stroke(isSyncRunning ? Color.green.opacity(0.55) : amber.opacity(0.3), lineWidth: 0.9)
+                        )
+                    }
+                    .buttonStyle(.plain)
                 }
 
                 // 1-Tap Save Current Rig as Startup Defaults
