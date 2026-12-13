@@ -155,10 +155,12 @@ public final class FilmicPipeline: @unchecked Sendable {
             preserveCameraExposure: options.preserveCameraExposure
         )
         let totalExposureEV = metering.appliedEV + options.manualExposureEV
-        let maxLiftEV = metering.maxShadowLiftEV(
+        let rawLiftEV = metering.maxShadowLiftEV(
             recipeStrength: recipe.shadowLift,
             facePriority: options.meteringMode == .face || options.meteringMode == .highlightWeighted
         )
+        // Direct iPhone ProRAW/HEIC shots already carry Deep Fusion shadow recovery; keep Guided Filter gentle to match viewfinder.
+        let maxLiftEV = options.preserveCameraExposure ? (rawLiftEV * 0.32) : rawLiftEV
 
         let lutTex = try lutTexture(for: recipe)
         let w = session.proxyAP0.width

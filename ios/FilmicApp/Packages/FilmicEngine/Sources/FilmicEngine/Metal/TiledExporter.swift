@@ -72,10 +72,11 @@ public final class TiledExporter: @unchecked Sendable {
         let fullW = max(1, Int(effectiveSource.fullSize.width.rounded()))
         let fullH = max(1, Int(effectiveSource.fullSize.height.rounded()))
         let totalExposureEV = metering.appliedEV + options.manualExposureEV
-        let maxLiftEV = metering.maxShadowLiftEV(
+        let rawLiftEV = metering.maxShadowLiftEV(
             recipeStrength: recipe.shadowLift,
             facePriority: options.meteringMode == .face || options.meteringMode == .highlightWeighted
         )
+        let maxLiftEV = options.preserveCameraExposure ? (rawLiftEV * 0.32) : rawLiftEV
 
         // 1. Compute global Guided Filter & Linear Halation/Pro-Mist fields once on the proxy
         guard let setupCB = engine.commandQueue.makeCommandBuffer() else {
