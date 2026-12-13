@@ -16,6 +16,7 @@ struct CameraCapabilities: Sendable {
     var maxISO: Float
     var proRAWAvailable: Bool
     var maxPhotoMegapixels: Double
+    var supportsFocusTracking: Bool
 }
 
 struct CameraTelemetry: Sendable, Equatable {
@@ -64,6 +65,7 @@ final class CameraSessionCore: NSObject, @unchecked Sendable {
     private var lastTelemetry: CameraTelemetry?
     private var inFlightCaptures: [Int64: PhotoCaptureProcessor] = [:]
     private var lastFaceEmit: CFAbsoluteTime = 0
+    private var hadTrackedSubject: Bool = false
 
     // Hardware Camera Control state (iOS 18+)
     private var recipeTitles: [String] = []
@@ -79,6 +81,7 @@ final class CameraSessionCore: NSObject, @unchecked Sendable {
     var onCapabilities: (@Sendable (CameraCapabilities) -> Void)?
     var onTelemetry: (@Sendable (CameraTelemetry) -> Void)?
     var onFaces: (@Sendable ([CGRect]) -> Void)?
+    var onTrackedSubject: (@Sendable (CGRect?) -> Void)?
     var onRunningChanged: (@Sendable (Bool) -> Void)?
     var onError: (@Sendable (String) -> Void)?
 
@@ -253,6 +256,22 @@ final class CameraSessionCore: NSObject, @unchecked Sendable {
             photoOutput.isAppleProRAWEnabled = true
         }
         applyPhotoDimensionsForCurrentDevice()
+        configureMetadataTypesForCurrentDevice()
+    }
+
+    private func configureMetadataTypesForCurrentDevice() {
+        let available = metadataOutput.availableMetadataObjectTypes
+        var desired: [AVMetadataObject.ObjectType] = []
+        if available.contains(.face) {
+            desired.append(.face)
+        }
+        if #available(iOS 27.0, *),
+           let device = currentDevice,
+           device.activeFormat.isContinuousAutoFocusTrackingSupported,
+           available.contains(.focusTrackedObject) {
+            desired.append(.focusTrackedObject)
+        }
+        metadataOutput.metadataObjectTypes = desired
     }
 
     private func applyPhotoDimensionsForCurrentDevice() {
@@ -379,6 +398,10 @@ final class CameraSessionCore: NSObject, @unchecked Sendable {
 
         let apInfo = Self.extractApertureStops(for: device)
         let dims = photoOutput.maxPhotoDimensions
+        var trackingSupported = false
+        if #available(iOS 27.0, *) {
+            trackingSupported = fmt.isContinuousAutoFocusTrackingSupported
+        }
         let caps = CameraCapabilities(
             lenses: Self.discoverLenses(),
             supportsVariableAperture: apInfo.isVariable,
@@ -388,7 +411,8 @@ final class CameraSessionCore: NSObject, @unchecked Sendable {
             minISO: fmt.minISO,
             maxISO: min(fmt.maxISO, 6400),
             proRAWAvailable: photoOutput.isAppleProRAWSupported,
-            maxPhotoMegapixels: Double(dims.width) * Double(dims.height) / 1_000_000.0
+            maxPhotoMegapixels: Double(dims.width) * Double(dims.height) / 1_000_000.0,
+            supportsFocusTracking: trackingSupported
         )
         onCapabilities?(caps)
     }
@@ -480,6 +504,8 @@ final class CameraSessionCore: NSObject, @unchecked Sendable {
                     self.installHardwareControls(for: device)
                 }
                 self.session.commitConfiguration()
+                self.hadTrackedSubject = false
+                self.onTrackedSubject?(nil)
                 if let device = self.currentDevice {
                     self.applyPreferredFrameRate(device)
                     self.publishCapabilities(for: device)
@@ -616,15 +642,27 @@ final class CameraSessionCore: NSObject, @unchecked Sendable {
         } catch {}
     }
 
-    func focus(at sensorPoint: CGPoint, alsoMeterExposure: Bool) {
+    func focus(at sensorPoint: CGPoint, alsoMeterExposure: Bool, enableTracking: Bool = true) {
         queue.async { [weak self] in
-            guard let device = self?.currentDevice else { return }
+            guard let self, let device = self.currentDevice else { return }
             do {
                 try device.lockForConfiguration()
                 if device.isFocusPointOfInterestSupported {
                     device.focusPointOfInterest = sensorPoint
-                    if device.isFocusModeSupported(.autoFocus) {
-                        device.focusMode = .autoFocus
+                    if #available(iOS 27.0, *),
+                       enableTracking,
+                       device.activeFormat.isContinuousAutoFocusTrackingSupported,
+                       device.isFocusModeSupported(.continuousAutoFocus) {
+                        device.isContinuousAutoFocusTrackingEnabled = true
+                        device.focusMode = .continuousAutoFocus
+                    } else {
+                        if #available(iOS 27.0, *), device.isContinuousAutoFocusTrackingEnabled {
+                            device.continuousAutoFocusTrackingLensPositionBias = 0
+                            device.isContinuousAutoFocusTrackingEnabled = false
+                        }
+                        if device.isFocusModeSupported(.autoFocus) {
+                            device.focusMode = .autoFocus
+                        }
                     }
                 }
                 if alsoMeterExposure && device.isExposurePointOfInterestSupported {
@@ -657,11 +695,17 @@ final class CameraSessionCore: NSObject, @unchecked Sendable {
             guard let device = self?.currentDevice else { return }
             do {
                 try device.lockForConfiguration()
+                if #available(iOS 27.0, *), device.isContinuousAutoFocusTrackingEnabled {
+                    device.continuousAutoFocusTrackingLensPositionBias = 0
+                    device.isContinuousAutoFocusTrackingEnabled = false
+                }
                 if device.isLockingFocusWithCustomLensPositionSupported {
                     device.setFocusModeLocked(lensPosition: lensPosition, completionHandler: nil)
                 }
                 device.unlockForConfiguration()
             } catch {}
+            self?.hadTrackedSubject = false
+            self?.onTrackedSubject?(nil)
         }
     }
 
@@ -670,11 +714,20 @@ final class CameraSessionCore: NSObject, @unchecked Sendable {
             guard let device = self?.currentDevice else { return }
             do {
                 try device.lockForConfiguration()
+                if #available(iOS 27.0, *), device.isContinuousAutoFocusTrackingEnabled {
+                    device.continuousAutoFocusTrackingLensPositionBias = 0
+                    device.isContinuousAutoFocusTrackingEnabled = false
+                }
+                if device.isFocusPointOfInterestSupported {
+                    device.focusPointOfInterest = CGPoint(x: 0.5, y: 0.5)
+                }
                 if device.isFocusModeSupported(.continuousAutoFocus) {
                     device.focusMode = .continuousAutoFocus
                 }
                 device.unlockForConfiguration()
             } catch {}
+            self?.hadTrackedSubject = false
+            self?.onTrackedSubject?(nil)
         }
     }
 
@@ -760,15 +813,26 @@ extension CameraSessionCore: AVCaptureVideoDataOutputSampleBufferDelegate, AVCap
     }
 
     func metadataOutput(_ output: AVCaptureMetadataOutput, didOutput metadataObjects: [AVMetadataObject], from connection: AVCaptureConnection) {
-        let now = CFAbsoluteTimeGetCurrent()
-        if now - lastFaceEmit < 0.08 && !metadataObjects.isEmpty { return }
-        lastFaceEmit = now
         let angle = currentRotationAngle
-        let rects: [CGRect] = metadataObjects.compactMap { obj in
-            guard let face = obj as? AVMetadataFaceObject else { return nil }
-            return Self.viewRect(fromSensorRect: face.bounds, rotationAngle: angle)
+
+        // Emit iOS 27 hardware focus-tracked object box immediately for smooth 30–60 Hz tracking reticle
+        if #available(iOS 27.0, *) {
+            if let tracked = metadataObjects.first(where: { $0 is AVMetadataFocusTrackedObject }) {
+                hadTrackedSubject = true
+                onTrackedSubject?(Self.viewRect(fromSensorRect: tracked.bounds, rotationAngle: angle))
+            } else if hadTrackedSubject {
+                hadTrackedSubject = false
+                onTrackedSubject?(nil)
+            }
         }
-        onFaces?(rects)
+
+        let now = CFAbsoluteTimeGetCurrent()
+        let faces = metadataObjects.compactMap { $0 as? AVMetadataFaceObject }
+        if now - lastFaceEmit >= 0.08 || faces.isEmpty {
+            lastFaceEmit = now
+            let rects = faces.map { Self.viewRect(fromSensorRect: $0.bounds, rotationAngle: angle) }
+            onFaces?(rects)
+        }
     }
 
     private static func viewRect(fromSensorRect b: CGRect, rotationAngle: CGFloat) -> CGRect {

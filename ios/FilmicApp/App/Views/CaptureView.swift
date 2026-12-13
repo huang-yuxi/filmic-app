@@ -579,6 +579,20 @@ struct CaptureView: View {
                     }
                 }
 
+                if camera.supportsFocusTracking {
+                    Toggle(isOn: $camera.focusTrackingEnabled) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Tap-to-Track Autofocus (iOS 27)")
+                                .font(.system(size: 13.5, weight: .semibold))
+                                .foregroundStyle(.white)
+                            Text("Locks hardware continuous tracking AF onto any tapped subject in the viewfinder.")
+                                .font(.system(size: 11.5))
+                                .foregroundStyle(.white.opacity(0.55))
+                        }
+                    }
+                    .tint(amber)
+                }
+
                 Toggle(isOn: Binding(
                     get: { camera.defaultShowGrid },
                     set: { val in
@@ -826,7 +840,11 @@ struct CaptureView: View {
                     .allowsHitTesting(false)
                 }
 
-                if let pt = camera.focusReticlePoint {
+                if let tracked = camera.trackedSubjectRect {
+                    trackingReticle(rect: tracked, in: geo.size)
+                        .allowsHitTesting(false)
+                        .animation(.easeOut(duration: 0.08), value: tracked)
+                } else if let pt = camera.focusReticlePoint {
                     RoundedRectangle(cornerRadius: 5, style: .continuous)
                         .stroke(amber, lineWidth: 1.5)
                         .frame(width: 64, height: 64)
@@ -945,12 +963,13 @@ struct CaptureView: View {
 
     private func viewfinderOverlays(isLandscape: Bool) -> some View {
         VStack {
-            HStack(alignment: .top) {
+            HStack(alignment: .top, spacing: 6) {
                 if let rec = camera.selectedRecipe {
                     HStack(spacing: 6) {
                         Circle().fill(Color(hex: rec.accentHex)).frame(width: 7, height: 7)
                         Text(rec.short.uppercased())
                             .font(.system(size: 10.5, weight: .bold, design: .monospaced))
+                            .lineLimit(1)
                             .foregroundStyle(.white)
                     }
                     .padding(.horizontal, 10)
@@ -958,9 +977,36 @@ struct CaptureView: View {
                     .background(.ultraThinMaterial, in: Capsule())
                     .overlay(Capsule().stroke(Color.white.opacity(0.14), lineWidth: 0.6))
                 }
+                if camera.trackedSubjectRect != nil {
+                    Button {
+                        selectionHaptic.selectionChanged()
+                        camera.resetAutoFocus()
+                        camera.showToast("Tracking AF Released")
+                    } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: "viewfinder")
+                                .font(.system(size: 9.5, weight: .bold))
+                            Text("TRK")
+                                .font(.system(size: 9.5, weight: .bold, design: .monospaced))
+                                .lineLimit(1)
+                            Image(systemName: "xmark")
+                                .font(.system(size: 8, weight: .bold))
+                                .foregroundStyle(amber.opacity(0.85))
+                        }
+                        .foregroundStyle(amber)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 5)
+                        .background(Color.black.opacity(0.65), in: Capsule())
+                        .overlay(Capsule().stroke(amber.opacity(0.75), lineWidth: 0.9))
+                    }
+                    .buttonStyle(.plain)
+                    .transition(.opacity.combined(with: .scale(scale: 0.9)))
+                    .accessibilityLabel("Release tracking autofocus")
+                }
                 Spacer()
                 Text(String(format: "EV100 %.1f", camera.telemetry.ev100))
                     .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                    .lineLimit(1)
                     .foregroundStyle(.white.opacity(0.85))
                     .padding(.horizontal, 9)
                     .padding(.vertical, 5)
@@ -1000,6 +1046,50 @@ struct CaptureView: View {
             .padding(.bottom, 10)
             .opacity(camera.isCameraControlFullscreen ? 0 : 1)
         }
+    }
+
+    private func trackingReticle(rect: CGRect, in size: CGSize) -> some View {
+        let boxW = max(44, min(size.width * 0.85, rect.width * size.width))
+        let boxH = max(44, min(size.height * 0.85, rect.height * size.height))
+        let cx = min(max(rect.midX * size.width, boxW * 0.5), size.width - boxW * 0.5)
+        let cy = min(max(rect.midY * size.height, boxH * 0.5), size.height - boxH * 0.5)
+        let arm = min(14, min(boxW, boxH) * 0.28)
+
+        return ZStack(alignment: .topLeading) {
+            Path { p in
+                // Top-left corner
+                p.move(to: CGPoint(x: 0, y: arm))
+                p.addLine(to: CGPoint(x: 0, y: 0))
+                p.addLine(to: CGPoint(x: arm, y: 0))
+                // Top-right corner
+                p.move(to: CGPoint(x: boxW - arm, y: 0))
+                p.addLine(to: CGPoint(x: boxW, y: 0))
+                p.addLine(to: CGPoint(x: boxW, y: arm))
+                // Bottom-right corner
+                p.move(to: CGPoint(x: boxW, y: boxH - arm))
+                p.addLine(to: CGPoint(x: boxW, y: boxH))
+                p.addLine(to: CGPoint(x: boxW - arm, y: boxH))
+                // Bottom-left corner
+                p.move(to: CGPoint(x: arm, y: boxH))
+                p.addLine(to: CGPoint(x: 0, y: boxH))
+                p.addLine(to: CGPoint(x: 0, y: boxH - arm))
+            }
+            .stroke(amber, style: StrokeStyle(lineWidth: 2.0, lineCap: .round, lineJoin: .round))
+            .shadow(color: .black.opacity(0.55), radius: 2)
+
+            Rectangle()
+                .stroke(amber.opacity(0.28), lineWidth: 0.7)
+
+            Text("TRK")
+                .font(.system(size: 8, weight: .bold, design: .monospaced))
+                .foregroundStyle(.black)
+                .padding(.horizontal, 4)
+                .padding(.vertical, 1.5)
+                .background(amber, in: RoundedRectangle(cornerRadius: 3, style: .continuous))
+                .offset(x: 3, y: -13)
+        }
+        .frame(width: boxW, height: boxH)
+        .position(x: cx, y: cy)
     }
 
     private func ruleOfThirds(in rect: CGRect) -> some View {
@@ -1145,7 +1235,7 @@ struct CaptureView: View {
         case .iso: return camera.exposureMode == .manual
         case .ev: return abs(camera.exposureBiasEV) > 0.05
         case .wb: return camera.whiteBalance != .auto
-        case .focus: return camera.isManualFocus
+        case .focus: return camera.isManualFocus || camera.trackedSubjectRect != nil
         }
     }
 
@@ -1164,7 +1254,10 @@ struct CaptureView: View {
         case .wb:
             return camera.whiteBalance == .auto ? "\(camera.telemetry.kelvin)K" : camera.whiteBalance.rawValue
         case .focus:
-            return camera.isManualFocus ? String(format: "%.0f%%", camera.manualFocusPosition * 100) : "AF"
+            if camera.isManualFocus {
+                return String(format: "%.0f%%", camera.manualFocusPosition * 100)
+            }
+            return camera.trackedSubjectRect != nil ? "TRK" : "AF"
         }
     }
 
@@ -1221,9 +1314,13 @@ struct CaptureView: View {
                 }
             )
         case .focus:
+            let focusLabel: String = camera.isManualFocus
+                ? "MF"
+                : (camera.trackedSubjectRect != nil ? "AF-TRK" : "AF-C")
+            let focusHighlighted = camera.isManualFocus || camera.trackedSubjectRect != nil
             sliderRow(
-                valueLabel: camera.isManualFocus ? "MF" : "AF-C",
-                highlighted: camera.isManualFocus,
+                valueLabel: focusLabel,
+                highlighted: focusHighlighted,
                 value: Binding(get: { Double(camera.manualFocusPosition) }, set: { camera.setManualFocus(Float($0)) }),
                 range: 0.0...1.0,
                 resetTitle: "AF",
@@ -1360,48 +1457,126 @@ struct CaptureView: View {
         .padding(.horizontal, 10)
     }
 
-    private var landscapeFilmGrid: some View {
-        ScrollViewReader { proxy in
-            ScrollView(.vertical, showsIndicators: false) {
-                LazyVGrid(
-                    columns: [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)],
-                    spacing: 6
-                ) {
-                    ForEach(camera.recipes) { recipe in
-                        let active = (recipe.id == camera.selectedRecipe?.id)
-                        let accent = Color(hex: recipe.accentHex)
-                        Button {
-                            selectionHaptic.selectionChanged()
-                            camera.selectedRecipe = recipe
-                        } label: {
-                            HStack(spacing: 5) {
-                                Circle().fill(accent).frame(width: 6.5, height: 6.5)
-                                Text(recipe.short)
-                                    .font(.system(size: 11, weight: active ? .semibold : .medium))
-                                    .foregroundStyle(active ? .white : .white.opacity(0.68))
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.8)
-                                Spacer(minLength: 0)
-                            }
-                            .padding(.horizontal, 9)
-                            .frame(maxWidth: .infinity, minHeight: 34)
-                            .background(active ? accent.opacity(0.22) : Color.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 9, style: .continuous)
-                                    .stroke(active ? accent : Color.white.opacity(0.07), lineWidth: active ? 1.2 : 0.6)
-                            )
-                            .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
-                        }
-                        .buttonStyle(.plain)
-                        .id(recipe.id)
+    private func filmGroupMenuPill(compact: Bool) -> some View {
+        let group = camera.selectedFilmGroup
+        let isFiltered = (group != .all)
+        return Menu {
+            ForEach(FilmStripGroup.allCases) { item in
+                let count = camera.countForFilmGroup(item)
+                let labelText = "\(item.menuTitle) (\(count))"
+                Button {
+                    selectionHaptic.selectionChanged()
+                    withAnimation(.easeInOut(duration: 0.16)) {
+                        camera.selectedFilmGroup = item
+                    }
+                } label: {
+                    if item == group {
+                        Label(labelText, systemImage: "checkmark")
+                    } else {
+                        Label(labelText, systemImage: item.symbolName)
                     }
                 }
-                .padding(.vertical, 2)
             }
-            .onChange(of: camera.selectedRecipe?.id) { _, newID in
-                if let newID {
-                    withAnimation(.easeInOut(duration: 0.18)) {
-                        proxy.scrollTo(newID, anchor: .center)
+        } label: {
+            HStack(spacing: 4) {
+                Image(systemName: group.symbolName)
+                    .font(.system(size: compact ? 9.5 : 10, weight: .semibold))
+                Text(group.pillLabel)
+                    .font(.system(size: compact ? 10.5 : 11, weight: .bold, design: .monospaced))
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.system(size: 8, weight: .bold))
+                    .opacity(0.75)
+            }
+            .foregroundStyle(isFiltered ? amber : .white.opacity(0.82))
+            .padding(.horizontal, compact ? 9 : 10)
+            .frame(minHeight: compact ? 28 : 34)
+            .background(isFiltered ? amber.opacity(0.16) : Color.white.opacity(0.08), in: Capsule())
+            .overlay(Capsule().stroke(isFiltered ? amber.opacity(0.55) : Color.white.opacity(0.12), lineWidth: 0.9))
+            .contentShape(Capsule())
+        }
+        .accessibilityLabel("Filter film stock category")
+    }
+
+    private var landscapeFilmGrid: some View {
+        let visibleRecipes = camera.filteredCaptureRecipes
+        return VStack(spacing: 5) {
+            HStack(spacing: 6) {
+                filmGroupMenuPill(compact: true)
+                Spacer(minLength: 4)
+                Text("\(visibleRecipes.count)/\(camera.recipes.count)")
+                    .font(.system(size: 9.5, weight: .semibold, design: .monospaced))
+                    .lineLimit(1)
+                    .foregroundStyle(.white.opacity(0.45))
+            }
+
+            ScrollViewReader { proxy in
+                ScrollView(.vertical, showsIndicators: false) {
+                    LazyVGrid(
+                        columns: [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)],
+                        spacing: 6
+                    ) {
+                        ForEach(visibleRecipes) { recipe in
+                            let active = (recipe.id == camera.selectedRecipe?.id)
+                            let accent = Color(hex: recipe.accentHex)
+                            let isFav = camera.isFavoriteRecipe(recipe.id)
+                            Button {
+                                selectionHaptic.selectionChanged()
+                                camera.selectedRecipe = recipe
+                            } label: {
+                                HStack(spacing: 5) {
+                                    Circle().fill(accent).frame(width: 6.5, height: 6.5)
+                                    Text(recipe.short)
+                                        .font(.system(size: 11, weight: active ? .semibold : .medium))
+                                        .foregroundStyle(active ? .white : .white.opacity(0.68))
+                                        .lineLimit(1)
+                                        .minimumScaleFactor(0.8)
+                                    Spacer(minLength: 0)
+                                    if isFav && camera.selectedFilmGroup != .favorites {
+                                        Image(systemName: "star.fill")
+                                            .font(.system(size: 7.5))
+                                            .foregroundStyle(amber.opacity(0.75))
+                                    }
+                                }
+                                .padding(.horizontal, 9)
+                                .frame(maxWidth: .infinity, minHeight: 34)
+                                .background(active ? accent.opacity(0.22) : Color.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                        .stroke(active ? accent : Color.white.opacity(0.07), lineWidth: active ? 1.2 : 0.6)
+                                )
+                                .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                            }
+                            .buttonStyle(.plain)
+                            .contextMenu {
+                                Button {
+                                    camera.toggleFavoriteRecipe(recipe)
+                                } label: {
+                                    if isFav {
+                                        Label("Remove from ★ Favorites", systemImage: "star.slash")
+                                    } else {
+                                        Label("Pin to ★ Favorites", systemImage: "star.fill")
+                                    }
+                                }
+                                Button {
+                                    camera.defaultRecipeID = recipe.id
+                                    camera.selectedRecipe = recipe
+                                    camera.showToast("Default stock: \(recipe.short)")
+                                } label: {
+                                    Label("Set as Startup Default", systemImage: "bookmark")
+                                }
+                            }
+                            .id(recipe.id)
+                        }
+                    }
+                    .padding(.vertical, 2)
+                }
+                .onChange(of: camera.selectedRecipe?.id) { _, newID in
+                    if let newID {
+                        withAnimation(.easeInOut(duration: 0.18)) {
+                            proxy.scrollTo(newID, anchor: .center)
+                        }
                     }
                 }
             }
@@ -1409,41 +1584,73 @@ struct CaptureView: View {
     }
 
     private var filmStrip: some View {
-        ScrollViewReader { proxy in
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 7) {
-                    ForEach(camera.recipes) { recipe in
-                        let active = (recipe.id == camera.selectedRecipe?.id)
-                        let accent = Color(hex: recipe.accentHex)
-                        Button {
-                            selectionHaptic.selectionChanged()
-                            camera.selectedRecipe = recipe
-                            withAnimation(.easeInOut(duration: 0.2)) {
-                                proxy.scrollTo(recipe.id, anchor: .center)
+        let visibleRecipes = camera.filteredCaptureRecipes
+        return HStack(spacing: 6) {
+            filmGroupMenuPill(compact: false)
+                .padding(.leading, 10)
+
+            ScrollViewReader { proxy in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 7) {
+                        ForEach(visibleRecipes) { recipe in
+                            let active = (recipe.id == camera.selectedRecipe?.id)
+                            let accent = Color(hex: recipe.accentHex)
+                            let isFav = camera.isFavoriteRecipe(recipe.id)
+                            Button {
+                                selectionHaptic.selectionChanged()
+                                camera.selectedRecipe = recipe
+                                withAnimation(.easeInOut(duration: 0.2)) {
+                                    proxy.scrollTo(recipe.id, anchor: .center)
+                                }
+                            } label: {
+                                HStack(spacing: 6) {
+                                    Circle().fill(accent).frame(width: 7, height: 7)
+                                    Text(recipe.short)
+                                        .font(.system(size: 12, weight: active ? .semibold : .medium))
+                                        .lineLimit(1)
+                                        .fixedSize(horizontal: true, vertical: false)
+                                        .foregroundStyle(active ? .white : .white.opacity(0.66))
+                                    if isFav && camera.selectedFilmGroup != .favorites {
+                                        Image(systemName: "star.fill")
+                                            .font(.system(size: 8))
+                                            .foregroundStyle(amber.opacity(0.75))
+                                    }
+                                }
+                                .padding(.horizontal, 11)
+                                .frame(minHeight: 34)
+                                .background(active ? accent.opacity(0.20) : Color.white.opacity(0.05), in: Capsule())
+                                .overlay(Capsule().stroke(active ? accent : Color.white.opacity(0.07), lineWidth: active ? 1.2 : 0.6))
+                                .contentShape(Capsule())
                             }
-                        } label: {
-                            HStack(spacing: 6) {
-                                Circle().fill(accent).frame(width: 7, height: 7)
-                                Text(recipe.short)
-                                    .font(.system(size: 12, weight: active ? .semibold : .medium))
-                                    .foregroundStyle(active ? .white : .white.opacity(0.66))
+                            .buttonStyle(.plain)
+                            .contextMenu {
+                                Button {
+                                    camera.toggleFavoriteRecipe(recipe)
+                                } label: {
+                                    if isFav {
+                                        Label("Remove from ★ Favorites", systemImage: "star.slash")
+                                    } else {
+                                        Label("Pin to ★ Favorites", systemImage: "star.fill")
+                                    }
+                                }
+                                Button {
+                                    camera.defaultRecipeID = recipe.id
+                                    camera.selectedRecipe = recipe
+                                    camera.showToast("Default stock: \(recipe.short)")
+                                } label: {
+                                    Label("Set as Startup Default", systemImage: "bookmark")
+                                }
                             }
-                            .padding(.horizontal, 11)
-                            .frame(minHeight: 34)
-                            .background(active ? accent.opacity(0.20) : Color.white.opacity(0.05), in: Capsule())
-                            .overlay(Capsule().stroke(active ? accent : Color.white.opacity(0.07), lineWidth: active ? 1.2 : 0.6))
-                            .contentShape(Capsule())
+                            .id(recipe.id)
                         }
-                        .buttonStyle(.plain)
-                        .id(recipe.id)
                     }
+                    .padding(.trailing, 10)
                 }
-                .padding(.horizontal, 10)
-            }
-            .onChange(of: camera.selectedRecipe?.id) { _, newID in
-                if let newID {
-                    withAnimation(.easeInOut(duration: 0.18)) {
-                        proxy.scrollTo(newID, anchor: .center)
+                .onChange(of: camera.selectedRecipe?.id) { _, newID in
+                    if let newID {
+                        withAnimation(.easeInOut(duration: 0.18)) {
+                            proxy.scrollTo(newID, anchor: .center)
+                        }
                     }
                 }
             }

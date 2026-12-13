@@ -102,6 +102,80 @@ enum CaptureOutputResolution: Int, CaseIterable, Identifiable, Sendable {
     }
 }
 
+/// Clean usage-based organizer for the 19 film stocks & CCD looks in Capture.
+enum FilmStripGroup: String, CaseIterable, Identifiable, Sendable {
+    case favorites = "Favs"
+    case portrait = "Portrait"
+    case everyday = "Everyday"
+    case vividSlide = "Slide"
+    case cinema = "Cinema"
+    case ccd = "CCD"
+    case bw = "B&W"
+    case all = "All"
+
+    var id: String { rawValue }
+
+    var menuTitle: String {
+        switch self {
+        case .favorites: return "Favorites"
+        case .portrait: return "Portrait"
+        case .everyday: return "Everyday"
+        case .vividSlide: return "Vivid & Slide"
+        case .cinema: return "Cinema"
+        case .ccd: return "Digital CCD"
+        case .bw: return "Monochrome B&W"
+        case .all: return "All Stocks"
+        }
+    }
+
+    var pillLabel: String {
+        switch self {
+        case .favorites: return "Favs"
+        case .portrait: return "Portrait"
+        case .everyday: return "Everyday"
+        case .vividSlide: return "Slide"
+        case .cinema: return "Cinema"
+        case .ccd: return "CCD"
+        case .bw: return "B&W"
+        case .all: return "All"
+        }
+    }
+
+    var symbolName: String {
+        switch self {
+        case .favorites: return "star.fill"
+        case .portrait: return "person.crop.rectangle"
+        case .everyday: return "sun.max"
+        case .vividSlide: return "photo.on.rectangle.angled"
+        case .cinema: return "film"
+        case .ccd: return "camera.metering.matrix"
+        case .bw: return "circle.lefthalf.filled"
+        case .all: return "square.grid.2x2"
+        }
+    }
+
+    func matches(_ recipe: FilmRecipe, favorites: Set<String>) -> Bool {
+        switch self {
+        case .favorites:
+            return favorites.contains(recipe.id)
+        case .portrait:
+            return recipe.category == "Subtle / Portrait"
+        case .everyday:
+            return recipe.category == "Warm / Everyday"
+        case .vividSlide:
+            return recipe.category == "Vivid / Travel" || recipe.category == "Vivid / Slide"
+        case .cinema:
+            return recipe.category == "Cinema / Optical"
+        case .ccd:
+            return recipe.category == "Digital / CCD"
+        case .bw:
+            return recipe.isBW || recipe.category == "Monochrome"
+        case .all:
+            return true
+        }
+    }
+}
+
 struct RecipeSidecar: Codable {
     let capturedAtISO8601: String
     let recipeID: String
@@ -177,9 +251,24 @@ final class ProCameraController: ObservableObject {
     let frameBox = LiveViewfinderFrameBox()
     private let core = CameraSessionCore()
 
-    // Film look, Leica metering & optical frame aspect ratio
+    // Film look, organized stock groups, Leica metering & optical frame aspect ratio
     @Published private(set) var recipes: [FilmRecipe] = []
     @Published var selectedRecipe: FilmRecipe? { didSet { pushLookToViewfinder() } }
+    @Published var selectedFilmGroup: FilmStripGroup = FilmStripGroup(
+        rawValue: UserDefaults.standard.string(forKey: "FilmicSelectedFilmGroup") ?? ""
+    ) ?? .favorites {
+        didSet { UserDefaults.standard.set(selectedFilmGroup.rawValue, forKey: "FilmicSelectedFilmGroup") }
+    }
+    @Published var favoriteRecipeIDs: Set<String> = {
+        if let saved = UserDefaults.standard.stringArray(forKey: "FilmicFavoriteRecipeIDs"), !saved.isEmpty {
+            return Set(saved)
+        }
+        return ["portra_400", "gold_200", "cinestill_800t", "ilford_hp5", "leica_m9_ccd"]
+    }() {
+        didSet {
+            UserDefaults.standard.set(Array(favoriteRecipeIDs).sorted(), forKey: "FilmicFavoriteRecipeIDs")
+        }
+    }
     @Published var opticalGlow: OpticalGlowMode { didSet { pushLookToViewfinder() } }
     @Published var meteringMode: MeteringMode { didSet { applyMeteringModeChange() } }
     @Published var aspectRatio: AspectRatioOption
@@ -230,6 +319,15 @@ final class ProCameraController: ObservableObject {
     @Published private(set) var maxISO: Float = 3200
     @Published private(set) var proRAWAvailable: Bool = false
     @Published private(set) var maxPhotoMegapixels: Double = 12
+    @Published private(set) var supportsFocusTracking: Bool = false
+    @Published var focusTrackingEnabled: Bool = UserDefaults.standard.object(forKey: "FilmicFocusTrackingEnabled") as? Bool ?? true {
+        didSet {
+            UserDefaults.standard.set(focusTrackingEnabled, forKey: "FilmicFocusTrackingEnabled")
+            if !focusTrackingEnabled {
+                resetAutoFocus()
+            }
+        }
+    }
 
     // User targets
     @Published private(set) var exposureMode: ExposureControlMode = .auto
@@ -260,6 +358,7 @@ final class ProCameraController: ObservableObject {
     // Live sensor readouts (throttled to ~8 Hz by the core)
     @Published private(set) var telemetry = CameraTelemetry(aperture: 1.8, shutterSeconds: 1.0 / 120.0, iso: 100, kelvin: 5500, ev100: 10.0)
     @Published private(set) var detectedFaceRects: [CGRect] = []
+    @Published private(set) var trackedSubjectRect: CGRect?
     @Published private(set) var focusReticlePoint: CGPoint?
 
     // Capture state
@@ -309,6 +408,34 @@ final class ProCameraController: ObservableObject {
         core.configureRecipeList(pipeline.recipes.map(\.short), selectedIndex: idx)
     }
 
+    /// Filtered stocks for the active Capture category/favorites organizer.
+    var filteredCaptureRecipes: [FilmRecipe] {
+        let matched = recipes.filter { selectedFilmGroup.matches($0, favorites: favoriteRecipeIDs) }
+        return matched.isEmpty ? recipes : matched
+    }
+
+    func countForFilmGroup(_ group: FilmStripGroup) -> Int {
+        recipes.filter { group.matches($0, favorites: favoriteRecipeIDs) }.count
+    }
+
+    func isFavoriteRecipe(_ id: String) -> Bool {
+        favoriteRecipeIDs.contains(id)
+    }
+
+    func toggleFavoriteRecipe(_ recipe: FilmRecipe) {
+        if favoriteRecipeIDs.contains(recipe.id) {
+            if favoriteRecipeIDs.count <= 1 {
+                showToast("Keep at least 1 favorite stock")
+                return
+            }
+            favoriteRecipeIDs.remove(recipe.id)
+            showToast("Removed \(recipe.short) from ★ Favs")
+        } else {
+            favoriteRecipeIDs.insert(recipe.id)
+            showToast("Pinned \(recipe.short) to ★ Favs")
+        }
+    }
+
     /// Saves the currently active lens, film stock, exposure mode, optical glow, Leica metering mode,
     /// aspect ratio, and grid state as startup defaults in one tap.
     func saveCurrentSetupAsDefaults() {
@@ -337,6 +464,9 @@ final class ProCameraController: ObservableObject {
         }
         core.onFaces = { [weak self] rects in
             Task { @MainActor in self?.handleFaces(rects) }
+        }
+        core.onTrackedSubject = { [weak self] rect in
+            Task { @MainActor in self?.handleTrackedSubject(rect) }
         }
         core.onError = { [weak self] msg in
             Task { @MainActor in self?.errorMessage = msg }
@@ -413,6 +543,7 @@ final class ProCameraController: ObservableObject {
         targetISO = min(max(targetISO, caps.minISO), caps.maxISO)
         proRAWAvailable = caps.proRAWAvailable
         maxPhotoMegapixels = caps.maxPhotoMegapixels
+        supportsFocusTracking = caps.supportsFocusTracking
         if !didApplyInitialMode {
             didApplyInitialMode = true
             let desired = defaultExposureMode
@@ -469,6 +600,7 @@ final class ProCameraController: ObservableObject {
         availableLenses = [.mm13, .mm24, .mm28, .mm35, .mm48, .mm120]
         proRAWAvailable = true
         maxPhotoMegapixels = 48
+        supportsFocusTracking = true
         #else
         core.setPreferredPhotoMegapixels(outputResolution.rawValue)
         let angle = videoRotationAngle
@@ -621,9 +753,25 @@ final class ProCameraController: ObservableObject {
             try? await Task.sleep(for: .seconds(1.4))
             if focusReticlePoint == normalizedPoint { focusReticlePoint = nil }
         }
-        #if !targetEnvironment(simulator)
+        let willTrack = focusTrackingEnabled && supportsFocusTracking
+        #if targetEnvironment(simulator)
+        if willTrack {
+            let boxSize: CGFloat = 0.20
+            trackedSubjectRect = CGRect(
+                x: min(max(normalizedPoint.x - boxSize * 0.5, 0.04), 0.96 - boxSize),
+                y: min(max(normalizedPoint.y - boxSize * 0.5, 0.04), 0.96 - boxSize),
+                width: boxSize,
+                height: boxSize
+            )
+            showToast("Tracking AF Locked")
+        }
+        #else
         let shouldMeterAtTap = (exposureMode == .auto) && (meteringMode == .spot || meteringMode == .multi)
-        core.focus(at: Self.sensorPoint(fromViewPoint: normalizedPoint, rotationAngle: videoRotationAngle), alsoMeterExposure: shouldMeterAtTap)
+        core.focus(
+            at: Self.sensorPoint(fromViewPoint: normalizedPoint, rotationAngle: videoRotationAngle),
+            alsoMeterExposure: shouldMeterAtTap,
+            enableTracking: willTrack
+        )
         #endif
     }
 
@@ -636,6 +784,7 @@ final class ProCameraController: ObservableObject {
 
     func setManualFocus(_ lensPosition: Float) {
         isManualFocus = true
+        trackedSubjectRect = nil
         manualFocusPosition = min(max(lensPosition, 0.0), 1.0)
         #if !targetEnvironment(simulator)
         core.setManualFocus(manualFocusPosition)
@@ -644,12 +793,40 @@ final class ProCameraController: ObservableObject {
 
     func resetAutoFocus() {
         isManualFocus = false
+        trackedSubjectRect = nil
         #if !targetEnvironment(simulator)
         core.resetAutoFocus()
         #endif
     }
 
     private var lastFaceMeterTime: CFAbsoluteTime = 0
+    private var lastTrackMeterTime: CFAbsoluteTime = 0
+
+    private func handleTrackedSubject(_ rect: CGRect?) {
+        if let rect {
+            // Smooth micro-jitter while keeping fast tracking response
+            if let prev = trackedSubjectRect,
+               abs(prev.midX - rect.midX) < 0.004 && abs(prev.midY - rect.midY) < 0.004 &&
+               abs(prev.width - rect.width) < 0.006 && abs(prev.height - rect.height) < 0.006 {
+                return
+            }
+            trackedSubjectRect = rect
+            if meteringMode == .spot {
+                spotMeterPoint = CGPoint(x: rect.midX, y: rect.midY)
+                if exposureMode == .auto {
+                    let now = CFAbsoluteTimeGetCurrent()
+                    if now - lastTrackMeterTime > 0.45 {
+                        lastTrackMeterTime = now
+                        #if !targetEnvironment(simulator)
+                        core.meterExposure(at: Self.sensorPoint(fromViewPoint: CGPoint(x: rect.midX, y: rect.midY), rotationAngle: videoRotationAngle))
+                        #endif
+                    }
+                }
+            }
+        } else if trackedSubjectRect != nil {
+            trackedSubjectRect = nil
+        }
+    }
 
     private func handleFaces(_ rects: [CGRect]) {
         if rects.count != detectedFaceRects.count || zip(rects, detectedFaceRects).contains(where: {
