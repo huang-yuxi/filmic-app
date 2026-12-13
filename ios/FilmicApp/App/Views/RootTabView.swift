@@ -119,13 +119,17 @@ struct RootTabView: View {
 
     @available(iOS 18.0, *)
     private func importLockedSessionDirectory(_ dir: URL, pipeline: FilmicPipeline) async {
+        struct LockedSidecar: Decodable {
+            let recipeID: String
+            let opticalGlow: OpticalGlowMode
+        }
         let fm = FileManager.default
         guard let items = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil), !items.isEmpty else {
             try? await LockedCameraCaptureManager.shared.invalidateSessionContent(at: dir)
             return
         }
-        guard let recipe = camera.selectedRecipe ?? pipeline.recipes.first else { return }
-        let glow = camera.opticalGlow
+        guard let fallbackRecipe = camera.selectedRecipe ?? pipeline.recipes.first else { return }
+        let fallbackGlow = camera.opticalGlow
         let meter = camera.meteringMode
         let aspect = camera.aspectRatio
         let res = camera.outputResolution
@@ -137,10 +141,25 @@ struct RootTabView: View {
         for fileURL in items {
             let ext = fileURL.pathExtension.lowercased()
             guard ["dng", "heic", "jpg", "jpeg"].contains(ext) else { continue }
+
+            // Honor the exact Film Stock & Optical Glow selected on the Lock Screen if sidecar exists
+            let sidecarURL = fileURL.deletingPathExtension().appendingPathExtension("json")
+            var chosenRecipe = fallbackRecipe
+            var chosenGlow = fallbackGlow
+            if let sData = try? Data(contentsOf: sidecarURL),
+               let sidecar = try? JSONDecoder().decode(LockedSidecar.self, from: sData) {
+                if let match = pipeline.recipes.first(where: { $0.id == sidecar.recipeID }) {
+                    chosenRecipe = match
+                }
+                chosenGlow = sidecar.opticalGlow
+            }
+
             let dest = capturesDir.appendingPathComponent(fileURL.lastPathComponent)
             try? fm.removeItem(at: dest)
             do {
                 try fm.copyItem(at: fileURL, to: dest)
+                let recipe = chosenRecipe
+                let glow = chosenGlow
                 let gradedData = try await Task.detached(priority: .userInitiated) {
                     let session = try pipeline.prepareSession(from: dest, proxyMaxEdge: 1200)
                     let opts = RenderOptions(

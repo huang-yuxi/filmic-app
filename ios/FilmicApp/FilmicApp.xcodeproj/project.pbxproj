@@ -36,6 +36,10 @@
 		F10000290000000000000001 /* FilmicCaptureExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000300000000000000001 /* FilmicCaptureExtension.swift */; };
 		F10000300000000000000001 /* FilmicControlWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = F20000320000000000000001 /* FilmicControlWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		F10000310000000000000001 /* FilmicCaptureExtension.appex in Embed ExtensionKit Extensions */ = {isa = PBXBuildFile; fileRef = F20000330000000000000001 /* FilmicCaptureExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		F10000320000000000000001 /* FilmicEngine in Frameworks */ = {isa = PBXBuildFile; productRef = F70000030000000000000001 /* FilmicEngine */; };
+		F10000330000000000000001 /* FilmicShaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = F20000210000000000000001 /* FilmicShaders.metal */; };
+		F10000340000000000000001 /* recipes.json in Resources */ = {isa = PBXBuildFile; fileRef = F20000110000000000000001 /* recipes.json */; };
+		F10000350000000000000001 /* LUTs in Resources */ = {isa = PBXBuildFile; fileRef = F20000120000000000000001 /* LUTs */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -133,6 +137,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F10000320000000000000001 /* FilmicEngine in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -296,12 +301,16 @@
 			buildPhases = (
 				F30000090000000000000001 /* Sources */,
 				F30000070000000000000001 /* Frameworks */,
+				F30000100000000000000001 /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			name = FilmicCaptureExtension;
+			packageProductDependencies = (
+				F70000030000000000000001 /* FilmicEngine */,
+			);
 			productName = FilmicCaptureExtension;
 			productReference = F20000330000000000000001 /* FilmicCaptureExtension.appex */;
 			productType = "com.apple.product-type.extensionkit-extension";
@@ -362,6 +371,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F30000100000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F10000340000000000000001 /* recipes.json in Resources */,
+				F10000350000000000000001 /* LUTs in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -405,6 +423,7 @@
 			files = (
 				F10000280000000000000001 /* FilmicCameraCaptureIntent.swift in Sources */,
 				F10000290000000000000001 /* FilmicCaptureExtension.swift in Sources */,
+				F10000330000000000000001 /* FilmicShaders.metal in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -670,6 +689,11 @@
 
 /* Begin XCSwiftPackageProductDependency section */
 		F70000020000000000000001 /* FilmicEngine */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F70000010000000000000001 /* XCLocalSwiftPackageReference "Packages/FilmicEngine" */;
+			productName = FilmicEngine;
+		};
+		F70000030000000000000001 /* FilmicEngine */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = F70000010000000000000001 /* XCLocalSwiftPackageReference "Packages/FilmicEngine" */;
 			productName = FilmicEngine;
