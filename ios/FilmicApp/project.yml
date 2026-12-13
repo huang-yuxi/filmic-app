@@ -1,0 +1,43 @@
+name: FilmicApp
+options:
+  bundleIdPrefix: com.filmic
+  deploymentTarget:
+    iOS: "17.0"
+    macOS: "14.0"
+  xcodeVersion: "16.0"
+
+packages:
+  FilmicEngine:
+    path: Packages/FilmicEngine
+
+targets:
+  FilmicApp:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: App
+        excludes:
+          - Info.plist
+      - path: Resources/recipes.json
+      - path: Resources/LUTs
+        type: folder
+      - path: Resources/SamplePhoto
+        type: folder
+    info:
+      path: App/Info.plist
+    dependencies:
+      - package: FilmicEngine
+        product: FilmicEngine
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.huangyuxi.filmic.darkroom
+        PRODUCT_NAME: FilmicApp
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MACCATALYST: YES
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: 57NRA89BQU
+        CURRENT_PROJECT_VERSION: 1
+        MARKETING_VERSION: 0.1.0

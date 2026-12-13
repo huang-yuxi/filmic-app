@@ -1,0 +1,369 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 60;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		F10000010000000000000001 /* FilmicApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000010000000000000001 /* FilmicApp.swift */; };
+		F10000020000000000000001 /* EditViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000020000000000000001 /* EditViewModel.swift */; };
+		F10000030000000000000001 /* EditDarkroomView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000030000000000000001 /* EditDarkroomView.swift */; };
+		F10000040000000000000001 /* SplitCompareView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000040000000000000001 /* SplitCompareView.swift */; };
+		F10000050000000000000001 /* RecipeDialView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000050000000000000001 /* RecipeDialView.swift */; };
+		F10000060000000000000001 /* ControlDeckView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000060000000000000001 /* ControlDeckView.swift */; };
+		F10000070000000000000001 /* PhotoLibrarySaver.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000070000000000000001 /* PhotoLibrarySaver.swift */; };
+		F10000120000000000000001 /* ProCameraController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000140000000000000001 /* ProCameraController.swift */; };
+		F10000130000000000000001 /* MetalCameraPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000150000000000000001 /* MetalCameraPreviewView.swift */; };
+		F10000140000000000000001 /* CaptureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000160000000000000001 /* CaptureView.swift */; };
+		F10000150000000000000001 /* RootTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000170000000000000001 /* RootTabView.swift */; };
+		F10000160000000000000001 /* CameraSessionCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000180000000000000001 /* CameraSessionCore.swift */; };
+		F10000170000000000000001 /* FilmicEngineHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000190000000000000001 /* FilmicEngineHost.swift */; };
+		F10000180000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F20000200000000000000001 /* Assets.xcassets */; };
+		F10000190000000000000001 /* FilmicShaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = F20000210000000000000001 /* FilmicShaders.metal */; };
+		F10000080000000000000001 /* recipes.json in Resources */ = {isa = PBXBuildFile; fileRef = F20000110000000000000001 /* recipes.json */; };
+		F10000090000000000000001 /* FilmicEngine in Frameworks */ = {isa = PBXBuildFile; productRef = F70000020000000000000001 /* FilmicEngine */; };
+		F10000100000000000000001 /* LUTs in Resources */ = {isa = PBXBuildFile; fileRef = F20000120000000000000001 /* LUTs */; };
+		F10000110000000000000001 /* SamplePhoto in Resources */ = {isa = PBXBuildFile; fileRef = F20000130000000000000001 /* SamplePhoto */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		F20000010000000000000001 /* FilmicApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilmicApp.swift; sourceTree = "<group>"; };
+		F20000020000000000000001 /* EditViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditViewModel.swift; sourceTree = "<group>"; };
+		F20000030000000000000001 /* EditDarkroomView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditDarkroomView.swift; sourceTree = "<group>"; };
+		F20000040000000000000001 /* SplitCompareView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplitCompareView.swift; sourceTree = "<group>"; };
+		F20000050000000000000001 /* RecipeDialView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeDialView.swift; sourceTree = "<group>"; };
+		F20000060000000000000001 /* ControlDeckView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlDeckView.swift; sourceTree = "<group>"; };
+		F20000070000000000000001 /* PhotoLibrarySaver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoLibrarySaver.swift; sourceTree = "<group>"; };
+		F20000140000000000000001 /* ProCameraController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProCameraController.swift; sourceTree = "<group>"; };
+		F20000150000000000000001 /* MetalCameraPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalCameraPreviewView.swift; sourceTree = "<group>"; };
+		F20000160000000000000001 /* CaptureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureView.swift; sourceTree = "<group>"; };
+		F20000170000000000000001 /* RootTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootTabView.swift; sourceTree = "<group>"; };
+		F20000180000000000000001 /* CameraSessionCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraSessionCore.swift; sourceTree = "<group>"; };
+		F20000190000000000000001 /* FilmicEngineHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilmicEngineHost.swift; sourceTree = "<group>"; };
+		F20000200000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F20000210000000000000001 /* FilmicShaders.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; name = FilmicShaders.metal; path = Packages/FilmicEngine/Sources/FilmicEngine/Metal/FilmicShaders.metal; sourceTree = SOURCE_ROOT; };
+		F20000080000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		F20000100000000000000001 /* FilmicApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FilmicApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F20000110000000000000001 /* recipes.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = recipes.json; sourceTree = "<group>"; };
+		F20000120000000000000001 /* LUTs */ = {isa = PBXFileReference; lastKnownFileType = folder; path = LUTs; sourceTree = "<group>"; };
+		F20000130000000000000001 /* SamplePhoto */ = {isa = PBXFileReference; lastKnownFileType = folder; path = SamplePhoto; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		F30000010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F10000090000000000000001 /* FilmicEngine in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		F40000010000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				F40000020000000000000001 /* App */,
+				F40000060000000000000001 /* Resources */,
+				F20000210000000000000001 /* FilmicShaders.metal */,
+				F40000050000000000000001 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		F40000020000000000000001 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				F20000010000000000000001 /* FilmicApp.swift */,
+				F20000020000000000000001 /* EditViewModel.swift */,
+				F40000070000000000000001 /* Camera */,
+				F40000030000000000000001 /* Views */,
+				F40000040000000000000001 /* Services */,
+				F20000200000000000000001 /* Assets.xcassets */,
+				F20000080000000000000001 /* Info.plist */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		F40000070000000000000001 /* Camera */ = {
+			isa = PBXGroup;
+			children = (
+				F20000180000000000000001 /* CameraSessionCore.swift */,
+				F20000140000000000000001 /* ProCameraController.swift */,
+				F20000150000000000000001 /* MetalCameraPreviewView.swift */,
+			);
+			path = Camera;
+			sourceTree = "<group>";
+		};
+		F40000030000000000000001 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				F20000170000000000000001 /* RootTabView.swift */,
+				F20000160000000000000001 /* CaptureView.swift */,
+				F20000030000000000000001 /* EditDarkroomView.swift */,
+				F20000040000000000000001 /* SplitCompareView.swift */,
+				F20000050000000000000001 /* RecipeDialView.swift */,
+				F20000060000000000000001 /* ControlDeckView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		F40000040000000000000001 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				F20000190000000000000001 /* FilmicEngineHost.swift */,
+				F20000070000000000000001 /* PhotoLibrarySaver.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		F40000050000000000000001 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F20000100000000000000001 /* FilmicApp.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		F40000060000000000000001 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				F20000110000000000000001 /* recipes.json */,
+				F20000120000000000000001 /* LUTs */,
+				F20000130000000000000001 /* SamplePhoto */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		F50000010000000000000001 /* FilmicApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F60000030000000000000001 /* Build configuration list for PBXNativeTarget "FilmicApp" */;
+			buildPhases = (
+				F30000020000000000000001 /* Sources */,
+				F30000010000000000000001 /* Frameworks */,
+				F30000030000000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FilmicApp;
+			packageProductDependencies = (
+				F70000020000000000000001 /* FilmicEngine */,
+			);
+			productName = FilmicApp;
+			productReference = F20000100000000000000001 /* FilmicApp.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F80000010000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					F50000010000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = F60000010000000000000001 /* Build configuration list for PBXProject "FilmicApp" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = F40000010000000000000001;
+			packageReferences = (
+				F70000010000000000000001 /* XCLocalSwiftPackageReference "Packages/FilmicEngine" */,
+			);
+			productRefGroup = F40000050000000000000001 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				F50000010000000000000001 /* FilmicApp */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		F30000030000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F10000080000000000000001 /* recipes.json in Resources */,
+				F10000100000000000000001 /* LUTs in Resources */,
+				F10000110000000000000001 /* SamplePhoto in Resources */,
+				F10000180000000000000001 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		F30000020000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F10000010000000000000001 /* FilmicApp.swift in Sources */,
+				F10000020000000000000001 /* EditViewModel.swift in Sources */,
+				F10000030000000000000001 /* EditDarkroomView.swift in Sources */,
+				F10000040000000000000001 /* SplitCompareView.swift in Sources */,
+				F10000050000000000000001 /* RecipeDialView.swift in Sources */,
+				F10000060000000000000001 /* ControlDeckView.swift in Sources */,
+				F10000070000000000000001 /* PhotoLibrarySaver.swift in Sources */,
+				F10000120000000000000001 /* ProCameraController.swift in Sources */,
+				F10000130000000000000001 /* MetalCameraPreviewView.swift in Sources */,
+				F10000140000000000000001 /* CaptureView.swift in Sources */,
+				F10000150000000000000001 /* RootTabView.swift in Sources */,
+				F10000160000000000000001 /* CameraSessionCore.swift in Sources */,
+				F10000170000000000000001 /* FilmicEngineHost.swift in Sources */,
+				F10000190000000000000001 /* FilmicShaders.metal in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		F60000020000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		F60000020000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		F60000040000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 57NRA89BQU;
+				GENERATE_INFOPLIST_FILE = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.huangyuxi.filmic.darkroom;
+				PRODUCT_NAME = FilmicApp;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		F60000040000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 57NRA89BQU;
+				GENERATE_INFOPLIST_FILE = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.huangyuxi.filmic.darkroom;
+				PRODUCT_NAME = FilmicApp;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		F60000010000000000000001 /* Build configuration list for PBXProject "FilmicApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F60000020000000000000001 /* Debug */,
+				F60000020000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F60000030000000000000001 /* Build configuration list for PBXNativeTarget "FilmicApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F60000040000000000000001 /* Debug */,
+				F60000040000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		F70000010000000000000001 /* XCLocalSwiftPackageReference "Packages/FilmicEngine" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/FilmicEngine;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		F70000020000000000000001 /* FilmicEngine */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F70000010000000000000001 /* XCLocalSwiftPackageReference "Packages/FilmicEngine" */;
+			productName = FilmicEngine;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = F80000010000000000000001 /* Project object */;
+}

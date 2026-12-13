@@ -39,8 +39,15 @@ out/
 *.heic
 *.HEIC
 
-# OS / IDE
+# OS / IDE / Swift / Xcode
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+.build/
+.swiftpm/
+xcuserdata/
+DerivedData/
+!ios/FilmicApp/Resources/SamplePhoto/sample_scene.jpg
+!ios/FilmicApp/App/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png
+!docs/filmic_architecture_diagram.jpg
