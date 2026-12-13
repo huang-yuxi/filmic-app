@@ -1,4 +1,8 @@
+import FilmicEngine
 import SwiftUI
+#if os(iOS)
+import LockedCameraCapture
+#endif
 
 enum FilmicModeTab: String {
     case capture
@@ -58,6 +62,10 @@ struct RootTabView: View {
         .animation(.easeInOut(duration: 0.18), value: selectedTab)
         .preferredColorScheme(.dark)
         #if os(iOS)
+        .onContinueUserActivity(NSUserActivityTypeLockedCameraCapture) { _ in
+            showCameraSync = false
+            selectedTab = .capture
+        }
         .sheet(isPresented: $showCameraSync) {
             CameraIngestView(ingest: ingest) { rawURL, recipe, glow, meter, aspect in
                 if let recipe { editVM.selectedRecipe = recipe }
@@ -83,10 +91,82 @@ struct RootTabView: View {
                     initialAspect: camera.aspectRatio,
                     initialResolution: camera.outputResolution
                 )
+                if #available(iOS 18.0, *) {
+                    Task { await processLockedCameraCaptures(pipeline: pipeline) }
+                }
                 #endif
             } else if let err = host.loadError {
                 editVM.errorMessage = err
             }
         }
     }
+
+    #if os(iOS)
+    @available(iOS 18.0, *)
+    private func processLockedCameraCaptures(pipeline: FilmicPipeline) async {
+        for await update in LockedCameraCaptureManager.shared.sessionContentUpdates {
+            let dirs: [URL]
+            switch update {
+            case .initial(let urls): dirs = urls
+            case .added(let url): dirs = [url]
+            case .removed: dirs = []
+            }
+            for dir in dirs {
+                await importLockedSessionDirectory(dir, pipeline: pipeline)
+            }
+        }
+    }
+
+    @available(iOS 18.0, *)
+    private func importLockedSessionDirectory(_ dir: URL, pipeline: FilmicPipeline) async {
+        let fm = FileManager.default
+        guard let items = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil), !items.isEmpty else {
+            try? await LockedCameraCaptureManager.shared.invalidateSessionContent(at: dir)
+            return
+        }
+        guard let recipe = camera.selectedRecipe ?? pipeline.recipes.first else { return }
+        let glow = camera.opticalGlow
+        let meter = camera.meteringMode
+        let aspect = camera.aspectRatio
+        let res = camera.outputResolution
+        let capturesDir = fm.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("FilmicCaptures", isDirectory: true)
+        try? fm.createDirectory(at: capturesDir, withIntermediateDirectories: true)
+
+        var importedCount = 0
+        for fileURL in items {
+            let ext = fileURL.pathExtension.lowercased()
+            guard ["dng", "heic", "jpg", "jpeg"].contains(ext) else { continue }
+            let dest = capturesDir.appendingPathComponent(fileURL.lastPathComponent)
+            try? fm.removeItem(at: dest)
+            do {
+                try fm.copyItem(at: fileURL, to: dest)
+                let gradedData = try await Task.detached(priority: .userInitiated) {
+                    let session = try pipeline.prepareSession(from: dest, proxyMaxEdge: 1200)
+                    let opts = RenderOptions(
+                        opticalGlow: glow,
+                        meteringMode: meter,
+                        aspectRatio: aspect,
+                        preserveCameraExposure: true
+                    )
+                    return try pipeline.exportFullResolution(
+                        session: session,
+                        recipe: recipe,
+                        options: opts,
+                        utType: .jpeg,
+                        quality: 0.94,
+                        maxLongEdge: res.maxLongEdge
+                    )
+                }.value
+                let outName = dest.deletingPathExtension().lastPathComponent + "_\(recipe.id).jpg"
+                try await PhotoLibrarySaver.saveImageData(gradedData, filename: outName)
+                importedCount += 1
+            } catch {}
+        }
+        try? await LockedCameraCaptureManager.shared.invalidateSessionContent(at: dir)
+        if importedCount > 0 {
+            camera.showToast("Developed \(importedCount) Lock Screen shot\(importedCount == 1 ? "" : "s")")
+        }
+    }
+    #endif
 }
